@@ -1,0 +1,12 @@
+# Datos personales y locales (se crean solos al usar PriceTec)
+config.json
+estado.json
+historial.csv
+pricetec.log
+.pricetec.lock
+cache_*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/

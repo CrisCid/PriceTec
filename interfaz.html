@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriceTec</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff8a3d'/%3E%3Cpath d='M7 21l6-6 4 4 8-8' stroke='%231a0f06' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0e1014; --panel: #161920; --panel-2: #1c2029; --line: #262b36; --line-2: #323846;
+  --text: #e8eaef; --muted: #8a92a3; --faint: #5d6576;
+  --accent: #ff8a3d; --accent-ink: #1a0f06; --accent-soft: rgba(255,138,61,.13); --accent-band: rgba(255,138,61,.10);
+  --avg: #7aa2ff;
+  --down: #34d399; --down-soft: rgba(52,211,153,.12);
+  --up: #f87171; --up-soft: rgba(248,113,113,.12);
+  --info: #a78bfa; --info-soft: rgba(167,139,250,.13);
+  --radius: 12px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f5f7; --panel: #ffffff; --panel-2: #f2f4f7; --line: #e3e6ec; --line-2: #d3d8e0;
+    --text: #151821; --muted: #5d6576; --faint: #8a92a3;
+    --accent: #e8681a; --accent-ink: #ffffff; --accent-soft: rgba(232,104,26,.10); --accent-band: rgba(232,104,26,.08);
+    --avg: #3b6fe0;
+    --down: #059669; --down-soft: rgba(5,150,105,.10);
+    --up: #dc2626; --up-soft: rgba(220,38,38,.08);
+    --info: #7c3aed; --info-soft: rgba(124,58,237,.09);
+    color-scheme: light;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 64px; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.hidden { display: none !important; }
+.spacer { flex: 1; }
+
+/* Encabezado */
+header.top {
+  position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+}
+.top-inner { max-width: 1180px; margin: 0 auto; padding: 14px 20px 0; }
+.brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -.01em; text-decoration: none; }
+.logo svg { width: 28px; height: 28px; }
+.status { color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 4px; margin-top: 12px; overflow-x: auto; }
+.tab { padding: 10px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 600; white-space: nowrap; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); border-bottom-color: var(--accent); }
+.tab .count { font-size: 12px; color: var(--faint); margin-left: 4px; }
+
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line-2);
+  background: var(--panel-2); padding: 8px 14px; border-radius: 9px; cursor: pointer; font-weight: 600;
+  text-decoration: none; white-space: nowrap;
+}
+.btn:hover { border-color: var(--faint); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.ghost { background: none; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { color: var(--text); background: var(--panel-2); }
+.btn.danger:hover { color: var(--up); background: var(--up-soft); }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+.btn:disabled { opacity: .55; cursor: progress; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.watch {
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 12px; font-weight: 600;
+  font-size: 13px; cursor: pointer; border: 1px solid var(--line-2); background: none; white-space: nowrap;
+}
+.watch:hover { border-color: var(--accent); color: var(--accent); }
+.watch.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.watch svg { width: 14px; height: 14px; }
+.icon-btn { border: 0; background: none; color: var(--faint); cursor: pointer; width: 30px; height: 30px; border-radius: 8px; display: inline-grid; place-items: center; }
+.icon-btn:hover { background: var(--panel-2); color: var(--text); }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Estructura */
+main { padding-top: 24px; }
+.page-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.page-head h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+.page-head p { margin: 4px 0 0; color: var(--muted); max-width: 680px; }
+.crumbs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--accent); }
+.crumbs .sep { color: var(--faint); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
+.panel-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.panel-head h2 { margin: 0; font-size: 16px; }
+.empty { color: var(--muted); text-align: center; padding: 32px 12px; border: 1px dashed var(--line-2); border-radius: 10px; }
+.loading { color: var(--muted); padding: 28px; text-align: center; }
+.skeleton { background: linear-gradient(90deg, var(--panel-2), var(--line), var(--panel-2)); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 6px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.note { font-size: 12.5px; color: var(--muted); background: var(--panel-2); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+
+/* Controles */
+.seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; color: var(--muted); font-size: 13px; }
+.seg button:hover { color: var(--text); }
+.seg button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.input, .select { background: var(--panel); border: 1px solid var(--line-2); border-radius: 9px; padding: 8px 10px; min-width: 0; }
+.input:focus, .select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.search { position: relative; flex: 1 1 240px; max-width: 420px; }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--faint); }
+.search .input { width: 100%; padding-left: 34px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.nota-filtro { color: var(--faint); font-weight: 400; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 4px 3px 11px; font-size: 13px; font-weight: 600; }
+.chip.plain { padding-right: 11px; }
+.chip button { border: 0; background: none; cursor: pointer; color: var(--faint); width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; }
+.chip button:hover { background: var(--up-soft); color: var(--up); }
+
+/* Mis secciones */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.scard {
+  display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 18px; text-decoration: none; transition: border-color .15s, transform .15s; min-width: 0;
+}
+.scard:hover { border-color: var(--line-2); transform: translateY(-1px); }
+.scard-top { display: flex; align-items: flex-start; gap: 12px; }
+.scard-top img { width: 52px; height: 42px; object-fit: contain; background: #fff; border-radius: 8px; padding: 3px; flex: none; }
+.sname { font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+.ssub { color: var(--muted); font-size: 13px; }
+.sprice { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.sprice small { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+.trend { font-size: 13px; font-weight: 600; }
+.trend.down { color: var(--down); } .trend.up { color: var(--up); } .trend.flat { color: var(--muted); font-weight: 500; }
+.spark { width: 100%; height: 56px; display: block; }
+.slast { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; min-height: 30px; }
+.avisos { display: flex; gap: 4px; flex-wrap: wrap; }
+.aviso { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+.aviso.off { background: var(--panel-2); color: var(--faint); text-decoration: line-through; }
+.scard.add { align-items: center; justify-content: center; border-style: dashed; color: var(--muted); min-height: 220px; font-weight: 600; }
+.scard.add:hover { color: var(--accent); border-color: var(--accent); }
+.scard.add svg { width: 28px; height: 28px; }
+
+/* Explorar: categorías */
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.cat {
+  display: flex; align-items: center; gap: 10px; padding: 14px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; text-decoration: none; font-weight: 600; min-width: 0;
+}
+.cat:hover { border-color: var(--accent); color: var(--accent); }
+.cat .ico { width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 17px; flex: none; }
+.cat-list { columns: 4 200px; column-gap: 20px; }
+.cat-list a { display: block; padding: 5px 0; text-decoration: none; color: var(--muted); break-inside: avoid; }
+.cat-list a:hover { color: var(--accent); }
+.paste { display: flex; gap: 10px; flex-wrap: wrap; }
+.paste .input { flex: 1 1 360px; }
+
+/* Explorar: categoría */
+.explore { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 20px; align-items: start; }
+.filters { position: sticky; top: 118px; max-height: calc(100vh - 136px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 14px 14px; }
+.filters details { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.filters details:last-child { border-bottom: 0; }
+.filters summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+.filters summary::-webkit-details-marker { display: none; }
+.filters summary::before { content: "▸"; color: var(--faint); transition: transform .15s; }
+.filters details[open] summary::before { transform: rotate(90deg); }
+.filters summary .n { margin-left: auto; font-size: 11px; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 0 7px; }
+.fl { display: grid; gap: 5px; margin-top: 10px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.fl .select { width: 100%; color: var(--text); font-weight: 400; font-size: 13.5px; }
+.fl.on .select { border-color: var(--accent); }
+.fl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.result-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.result-head h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.toolbar label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.list { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.mrow {
+  display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(110px, .7fr) minmax(130px, .8fr) 118px 18px; gap: 14px; align-items: center;
+  padding: 12px 16px; cursor: pointer; text-decoration: none;
+}
+.mrow + .mrow { border-top: 1px solid var(--line); }
+.mrow:hover { background: var(--panel-2); }
+.mrow b { font-size: 15px; }
+.mrow .watch { justify-self: end; }
+.mrow .chev { color: var(--faint); }
+
+/* Detalle de sección */
+.title-row { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.title-row h1 { margin: 0; font-size: 28px; letter-spacing: -.02em; line-height: 1.2; }
+.title-row .sub { color: var(--muted); margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.alert-box { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.alert-box .label { font-weight: 700; margin-right: 4px; display: inline-flex; align-items: center; gap: 6px; }
+.alert-box .label svg { width: 16px; height: 16px; color: var(--accent); }
+.switch { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; font-weight: 600; }
+.switch input { appearance: none; width: 36px; height: 20px; border-radius: 999px; background: var(--line-2); position: relative; cursor: pointer; margin: 0; transition: background .15s; flex: none; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(16px); }
+.switch small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.cta { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.cta p { margin: 0; flex: 1 1 300px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+.stat .label { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.stat .value { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 2px 0; }
+.stat .sub { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.legend i.band { height: 10px; background: var(--accent-band); border: 1px solid var(--accent-soft); }
+.chart-box { position: relative; }
+.chart-box svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-box text { fill: var(--muted); font-size: 11px; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px;
+  padding: 10px 12px; font-size: 12.5px; box-shadow: 0 10px 30px rgba(0,0,0,.3); min-width: 190px; z-index: 5; display: none;
+}
+.tip .t-date { font-weight: 700; margin-bottom: 6px; }
+.tip .t-row { display: flex; justify-content: space-between; gap: 14px; }
+.tip .t-row span:first-child { color: var(--muted); }
+.tip .t-name { color: var(--muted); font-size: 11.5px; margin: -1px 0 4px; max-width: 240px; }
+.footnote { color: var(--faint); font-size: 12px; margin-top: 8px; }
+
+/* Productos */
+.prod + .prod { border-top: 1px solid var(--line); }
+.prod-main { display: grid; grid-template-columns: 60px 1fr auto 18px; gap: 16px; align-items: center; padding: 12px 16px; cursor: pointer; text-decoration: none; }
+.prod-main:hover { background: var(--panel-2); }
+.thumb { width: 60px; height: 46px; border-radius: 8px; background: #fff; object-fit: contain; padding: 3px; }
+.pname { font-weight: 600; text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.pname:hover { color: var(--accent); }
+.pdesc { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pmeta { color: var(--muted); font-size: 12.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+.tag { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 600; color: var(--text); }
+.tag.best { background: var(--down-soft); color: var(--down); border-color: transparent; }
+.price { text-align: right; }
+.price .big { font-size: 17px; font-weight: 700; }
+.delta { font-size: 12.5px; font-weight: 600; }
+.delta.down { color: var(--down); } .delta.up { color: var(--up); } .delta.none { color: var(--faint); font-weight: 500; }
+.prod .chev, .prod-main .chev { color: var(--faint); transition: transform .15s; }
+.prod.open .chev { transform: rotate(90deg); }
+.detail { padding: 2px 16px 18px 92px; display: none; }
+.prod.open .detail { display: block; }
+.detail-grid { display: grid; grid-template-columns: 1fr 300px; gap: 22px; align-items: start; }
+.stores { display: grid; gap: 6px; }
+.stores h4 { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+.store { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; text-decoration: none; }
+.store:hover { border-color: var(--accent); }
+.store .s-price { font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+.more { display: block; width: 100%; border: 0; border-top: 1px solid var(--line); background: none; padding: 12px; cursor: pointer; color: var(--accent); font-weight: 600; }
+.more:hover { background: var(--panel-2); }
+
+/* Actividad */
+.events { width: 100%; border-collapse: collapse; }
+.events td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+.events tr:first-child td { border-top: 0; }
+.events .when { color: var(--muted); white-space: nowrap; font-size: 13px; width: 1%; }
+.events .ev-sec { color: var(--muted); font-size: 12.5px; max-width: 220px; }
+.events .ev-price { text-align: right; white-space: nowrap; }
+.events a { text-decoration: none; font-weight: 600; }
+.events a:hover { color: var(--accent); }
+.kind { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
+.k-baja { background: var(--down-soft); color: var(--down); }
+.k-sube { background: var(--up-soft); color: var(--up); }
+.k-nueva, .k-vuelve { background: var(--accent-soft); color: var(--accent); }
+.k-sin_stock { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line-2); }
+.k-seccion { background: var(--info-soft); color: var(--info); }
+
+/* Ajustes */
+.settings { display: grid; gap: 18px; max-width: 560px; }
+.field { display: grid; gap: 6px; }
+.field > span { font-weight: 600; }
+.field small { color: var(--muted); }
+.task { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); display: inline-block; flex: none; }
+.dot.on { background: var(--down); box-shadow: 0 0 0 4px var(--down-soft); }
+
+#snack {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--text); color: var(--bg); padding: 11px 18px; border-radius: 10px; font-weight: 600;
+  transition: all .2s; pointer-events: none; max-width: calc(100% - 32px); box-shadow: 0 8px 30px rgba(0,0,0,.3); z-index: 30;
+}
+#snack.show { opacity: 1; transform: translateX(-50%); }
+#offline { background: var(--up-soft); color: var(--up); border: 1px solid var(--up); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .explore { grid-template-columns: 1fr; }
+  .filters { position: static; max-height: none; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .mrow { grid-template-columns: 1fr auto; }
+  .mrow .m-range, .mrow .chev { display: none; }
+  .mrow .m-price { grid-column: 1; }
+  .mrow .watch { grid-row: 1 / span 2; grid-column: 2; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail { padding-left: 16px; }
+}
+@media (max-width: 560px) {
+  .wrap, .top-inner { padding-left: 16px; padding-right: 16px; }
+  .cards { grid-template-columns: 1fr; }
+  .prod-main { grid-template-columns: 46px 1fr auto; gap: 12px; padding: 12px; }
+  .thumb { width: 46px; height: 38px; }
+  .prod .chev, .prod-main .chev { display: none; }
+  .events .ev-sec { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand-row">
+      <a class="logo" href="#/">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M7 21l6-6 4 4 8-8" stroke="var(--accent-ink)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        PriceTec
+      </a>
+      <span class="status" id="status">Cargando…</span>
+      <span class="spacer"></span>
+      <button class="btn primary" id="btnRevisar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
+        Revisar ahora
+      </button>
+    </div>
+    <nav class="tabs">
+      <a class="tab" href="#/" data-tab="mis">Mis secciones<span class="count" id="cMis"></span></a>
+      <a class="tab" href="#/explorar" data-tab="explorar">Explorar</a>
+      <a class="tab" href="#/actividad" data-tab="actividad">Actividad</a>
+      <a class="tab" href="#/ajustes" data-tab="ajustes">Ajustes</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <div id="offline" class="hidden">La interfaz se cerró. Vuelve a abrir PriceTec desde el escritorio (las alertas siguen funcionando igual).</div>
+    <div id="view"><div class="loading">Cargando…</div></div>
+  </main>
+</div>
+<div id="snack" role="status" aria-live="polite"></div>
+
+<script>
+// ================================================================ Utilidades
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const enc = encodeURIComponent;
+const lower = s => String(s || '').toLowerCase();
+const clp = n => n == null || isNaN(n) ? '—' : '$' + Math.round(n).toLocaleString('es-CL');
+const pctTxt = (a, b) => { const v = (a - b) / b * 100; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es-CL', {maximumFractionDigits: 1, minimumFractionDigits: 1}) + '%'; };
+const corto = g => String(g || '').replace(/^NVIDIA (GeForce )?/, '').replace(/^AMD (Radeon )?/, '').replace(/^Intel /, '');
+const digitos = s => parseInt(String(s).replace(/\D/g, ''), 10) || 0;
+const pad = n => String(n).padStart(2, '0');
+const isoDia = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const msDia = f => new Date(f + 'T12:00').getTime();
+const fdia = f => new Date(f + 'T12:00').toLocaleDateString('es-CL', {day: 'numeric', month: 'short'});
+const fdiaLargo = f => new Date(f + 'T12:00').toLocaleDateString('es-CL', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+const fecha = iso => iso ? new Date(iso).toLocaleString('es-CL', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—';
+const plural = (n, s, p) => `${n.toLocaleString('es-CL')} ${n === 1 ? s : (p || s + 's')}`;
+function hace(iso) {
+  if (!iso) return 'nunca';
+  const min = Math.round((Date.now() - new Date(iso.replace(' ', 'T'))) / 60000);
+  if (min < 1) return 'hace un momento';
+  if (min < 60) return `hace ${min} min`;
+  if (min < 60 * 24) return `hace ${Math.round(min / 60)} h`;
+  const d = Math.round(min / 1440);
+  return d === 1 ? 'ayer' : `hace ${d} días`;
+}
+function compacto(v) {
+  if (Math.abs(v) >= 1e6) return '$' + (v / 1e6).toLocaleString('es-CL', {maximumFractionDigits: 2}) + ' M';
+  if (Math.abs(v) >= 1e3) return '$' + Math.round(v / 1e3).toLocaleString('es-CL') + ' mil';
+  return clp(v);
+}
+const ls = {
+  get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+const ICON = {
+  chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  ext: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  x: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>',
+  sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+};
+const TIPOS = {baja: 'Bajó', sube: 'Subió', nueva: 'Nuevo', vuelve: 'Volvió stock', sin_stock: 'Sin stock', seccion: 'Sección agregada'};
+const AVISOS = [
+  ['cambios_precio', 'Cambios de precio', 'Cuando algún producto sube o baja', 'Precio'],
+  ['nuevas', 'Productos nuevos', 'Cuando aparece uno en la lista', 'Nuevos'],
+  ['sin_stock', 'Sin stock', 'Cuando uno sale de la lista', 'Stock'],
+];
+const RANGOS = [[30, '30 días'], [90, '3 meses'], [180, '6 meses'], [365, '1 año']];
+const RESERVADOS = new Set(['agrupar', 'todo', 'forzar', 'dias', 'cat']);
+const POPULARES = [[2, '🎮'], [4, '🖥️'], [3, '🧠'], [1, '💻'], [5, '🧩'], [7, '💾'], [39, '⚡'], [9, '🔌'], [10, '🗄️'], [41, '⌨️'], [40, '🖱️'], [50, '🎧'], [11, '📺'], [6, '📱'], [33, '🕹️'], [14, '📲']];
+const AGRUPAR_DEFECTO = {2: 'gpus'};
+
+// ================================================================ Estado y API
+let D = null;              // configuración, resumen, eventos
+let CATS = null;           // categorías de SoloTodo
+const FILTROS = new Map(); // filtros por categoría
+const BUSQ = new Map();    // búsquedas recientes
+const HIST = new Map();    // historiales
+let rango = +ls.get('pricetec-rango', 90);
+let filtroAct = 'todas';
+const abiertos = new Set();
+let redibujar = [];
+
+async function api(ruta, body) {
+  const opts = body === undefined ? {} : {
+    method: 'POST', headers: {'Content-Type': 'application/json', 'X-PriceTec': '1'}, body: JSON.stringify(body),
+  };
+  let r;
+  try { r = await fetch(ruta, opts); } catch { $('#offline').classList.remove('hidden'); throw new Error('Sin conexión con PriceTec'); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `Error ${r.status}`);
+  return data;
+}
+let snackTimer;
+function avisar(msg, ms = 3800) {
+  const s = $('#snack'); s.textContent = msg; s.classList.add('show');
+  clearTimeout(snackTimer); snackTimer = setTimeout(() => s.classList.remove('show'), ms);
+}
+
+// Filtros: {nombre: [valores]} <-> query string canónico
+const qsFiltros = f => Object.keys(f).sort().flatMap(k => [...f[k]].map(String).sort().map(v => `${enc(k)}=${enc(v)}`)).join('&');
+function filtrosDe(params) {
+  const f = {};
+  for (const [k, v] of params) if (!RESERVADOS.has(k) && v !== '') (f[k] ||= []).push(v);
+  return f;
+}
+const conQs = (base, f, extra = {}) => {
+  const q = [qsFiltros(f), ...Object.entries(extra).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${k}=${enc(v)}`)].filter(Boolean).join('&');
+  return base + (q ? '?' + q : '');
+};
+const urlSeccion = (cat, f) => conQs(`#/seccion/${cat}`, f);
+const urlExplorar = (cat, f, agrupar) => conQs(`#/explorar/${cat}`, f, {agrupar});
+const seccionDe = (cat, f) => D.config.secciones.find(s => +s.categoria === +cat && qsFiltros(s.filtros) === qsFiltros(f));
+const urlDeSeccion = s => urlSeccion(s.categoria, s.filtros);
+const nombreCat = id => CATS?.find(c => c.id === +id)?.nombre || `Categoría ${id}`;
+
+async function cargarDatos() {
+  D = await api('/api/datos');
+  $('#offline').classList.add('hidden');
+  $('#status').textContent = `Última revisión ${hace(D.actualizado)}`;
+  $('#cMis').textContent = D.config.secciones.length || '';
+}
+function filtrosCat(cat) {
+  if (!FILTROS.has(+cat)) FILTROS.set(+cat, api(`/api/filtros?cat=${cat}`).catch(e => { FILTROS.delete(+cat); throw e; }));
+  return FILTROS.get(+cat);
+}
+function buscar(cat, f, {agrupar = '', todo = false} = {}) {
+  const url = conQs('/api/buscar', f, {cat, agrupar, todo: todo ? 1 : ''});
+  const c = BUSQ.get(url);
+  if (c && Date.now() - c.t < 300000) return c.p;
+  const p = api(url).catch(e => { BUSQ.delete(url); throw e; });
+  BUSQ.set(url, {t: Date.now(), p});
+  return p;
+}
+function historial(cat, f) {
+  const url = conQs('/api/historial', f, {cat, dias: 365});
+  if (!HIST.has(url)) HIST.set(url, api(url).catch(e => { HIST.delete(url); throw e; }));
+  return HIST.get(url);
+}
+const corte = dias => isoDia(Date.now() - dias * 864e5);
+const recortar = (puntos, dias) => puntos.filter(p => p.fecha >= corte(dias));
+
+/** Texto de cada filtro activo, con las claves que hay que quitar para eliminarlo. */
+function etiquetas(layout, f) {
+  const out = [];
+  for (const def of layout.flatMap(g => g.filtros)) {
+    const n = def.nombre, nom = id => def.opciones.find(o => o.id === String(id))?.nombre || id;
+    if (def.tipo === 'bool' && f[n]) out.push({texto: f[n][0] === '1' ? def.titulo.replace(/[¿?]/g, '') : `Sin ${def.titulo.replace(/[¿?]/g, '')}`, claves: [n]});
+    else if (def.tipo === 'exact' && f[n]) {
+      const vals = f[n].map(v => corto(nom(v)));
+      const siNo = vals.every(v => ['Si', 'Sí', 'No'].includes(v));  // p. ej. Curvatura: Sí
+      out.push({texto: siNo ? `${def.titulo}: ${vals.map(v => v === 'Si' ? 'Sí' : v).join(' / ')}` : vals.join(' / '), claves: [n], titulo: def.titulo});
+    }
+    else if (['gte', 'range', 'lte'].includes(def.tipo) && (f[n + '_min'] || f[n + '_max'])) {
+      const mn = f[n + '_min'] && nom(f[n + '_min'][0]), mx = f[n + '_max'] && nom(f[n + '_max'][0]);
+      out.push({texto: mn && mx ? (mn === mx ? mn : `${mn} a ${mx}`) : mn ? `${mn} o más` : `hasta ${mx}`, claves: [n + '_min', n + '_max'], titulo: def.titulo});
+    }
+  }
+  return out;
+}
+
+async function vigilar(cat, f, boton, nombre) {
+  if (boton) { boton.disabled = true; boton.textContent = 'Agregando…'; }
+  try {
+    await api('/api/secciones', {accion: 'agregar', categoria: +cat, filtros: f, nombre});
+    await cargarDatos();
+    const s = seccionDe(cat, f);
+    avisar(`Ahora vigilas «${s?.nombre || nombre || 'la sección'}». Te avisaré de cada cambio.`);
+    route();
+  } catch (e) { avisar(e.message); if (boton) boton.disabled = false; }
+}
+async function dejarDeVigilar(s) {
+  if (!confirm(`¿Dejar de vigilar «${s.nombre}»?\nYa no recibirás avisos de esta sección.`)) return;
+  try {
+    await api('/api/secciones', {accion: 'quitar', id: s.id});
+    await cargarDatos();
+    avisar(`Ya no vigilas «${s.nombre}».`);
+    route();
+  } catch (e) { avisar(e.message); }
+}
+function botonVigilar(cat, f, nombre) {
+  const s = seccionDe(cat, f);
+  const datos = `data-cat="${cat}" data-f="${esc(JSON.stringify(f))}" data-nombre="${esc(nombre || '')}"`;
+  return s ? `<button class="watch on" ${datos} data-unwatch="${esc(s.id)}" title="Dejar de vigilar">${ICON.check} Vigilando</button>`
+           : `<button class="watch" ${datos} data-watch>${ICON.bell} Vigilar</button>`;
+}
+function conectarBotonesVigilar(root) {
+  $$('[data-watch]', root).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); vigilar(b.dataset.cat, JSON.parse(b.dataset.f), b, b.dataset.nombre || undefined); });
+  $$('[data-unwatch]', root).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); dejarDeVigilar(D.config.secciones.find(s => s.id === b.dataset.unwatch)); });
+}
+
+// ================================================================ Gráficos
+function ticksBonitos(min, max, n) {
+  const paso0 = (max - min) / n || Math.abs(max) * 0.1 || 1;
+  const mag = 10 ** Math.floor(Math.log10(paso0));
+  const paso = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= paso0);
+  const ticks = [];
+  for (let v = Math.floor(min / paso) * paso; v <= max + paso * 0.001; v += paso) ticks.push(v);
+  if (ticks[ticks.length - 1] < max) ticks.push(ticks[ticks.length - 1] + paso);
+  return ticks;
+}
+
+/** Gráfico de líneas con tooltip. cfg = {lineas: [{key, color, ancho, guion}], banda, barras, alto, tooltip} */
+function grafico(cont, puntos, cfg) {
+  const dibujar = () => {
+    const W = Math.max(cont.clientWidth, 280);
+    const H = cfg.alto || 280;
+    const barH = cfg.barras ? 44 : 0;
+    const L = 62, R = 14, T = 10;
+    const yFechas = H - (barH ? barH + 14 : 0) - 8;
+    const fondo = yFechas - 18;
+    if (!puntos.length) { cont.innerHTML = '<div class="empty">Sin datos para este periodo.</div>'; return; }
+    const vals = puntos.flatMap(p => [...cfg.lineas.map(l => p[l.key]), ...(cfg.banda ? [p.min, p.max] : [])]).filter(v => v != null);
+    let y0 = Math.min(...vals), y1 = Math.max(...vals);
+    const margen = (y1 - y0) * 0.08 || y1 * 0.03;
+    const ticks = ticksBonitos(y0 - margen, y1 + margen, 4);
+    y0 = ticks[0]; y1 = ticks[ticks.length - 1];
+    const t0 = msDia(puntos[0].fecha), t1 = msDia(puntos[puntos.length - 1].fecha);
+    const X = f => L + (t1 === t0 ? (W - L - R) / 2 : (msDia(f) - t0) / (t1 - t0) * (W - L - R));
+    const Y = v => T + (1 - (v - y0) / (y1 - y0)) * (fondo - T);
+    const xs = puntos.map(p => X(p.fecha));
+
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">`;
+    for (const t of ticks) {
+      s += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" ${t === y0 ? '' : 'stroke-dasharray="2 4"'}/>`;
+      s += `<text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${compacto(t)}</text>`;
+    }
+    const nEt = Math.min(puntos.length, Math.max(2, Math.floor((W - L - R) / 90)));
+    const usados = new Set();
+    for (let k = 0; k < nEt; k++) {
+      const i = Math.round(k * (puntos.length - 1) / Math.max(1, nEt - 1));
+      if (usados.has(i)) continue; usados.add(i);
+      const anchor = k === 0 ? 'start' : k === nEt - 1 ? 'end' : 'middle';
+      s += `<text x="${xs[i]}" y="${yFechas}" text-anchor="${anchor}">${fdia(puntos[i].fecha)}</text>`;
+    }
+    if (cfg.banda) {
+      const arriba = puntos.map((p, i) => `${xs[i].toFixed(1)},${Y(p.max).toFixed(1)}`);
+      const abajo = puntos.map((p, i) => `${xs[i].toFixed(1)},${Y(p.min).toFixed(1)}`).reverse();
+      s += `<polygon points="${[...arriba, ...abajo].join(' ')}" fill="var(--accent-band)"/>`;
+    }
+    // Si faltan más de 4 días seguidos (sin stock) la línea se corta en vez de unir los extremos
+    const corta = i => i === 0 || msDia(puntos[i].fecha) - msDia(puntos[i - 1].fecha) > 4 * 864e5;
+    for (const l of cfg.lineas) {
+      const d = puntos.map((p, i) => `${corta(i) ? 'M' : 'L'}${xs[i].toFixed(1)},${Y(p[l.key]).toFixed(1)}`).join('');
+      s += `<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${l.ancho || 2}" ${l.guion ? `stroke-dasharray="${l.guion}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+    const ult = puntos[puntos.length - 1];
+    s += `<circle cx="${xs[xs.length - 1]}" cy="${Y(ult[cfg.lineas[0].key])}" r="4" fill="${cfg.lineas[0].color}" stroke="var(--panel)" stroke-width="2"/>`;
+    if (barH) {
+      const maxN = Math.max(...puntos.map(p => p.cantidad));
+      const bw = Math.max(1.5, (W - L - R) / puntos.length * 0.7);
+      s += `<text x="${L - 8}" y="${H - barH + 10}" text-anchor="end">${maxN}</text><text x="${L - 8}" y="${H}" text-anchor="end">productos</text>`;
+      puntos.forEach((p, i) => {
+        const h = Math.max(1, p.cantidad / maxN * (barH - 4));
+        s += `<rect x="${(xs[i] - bw / 2).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="var(--line-2)"/>`;
+      });
+    }
+    s += `<line class="guia" x1="0" x2="0" y1="${T}" y2="${H}" stroke="var(--faint)" stroke-dasharray="3 3" visibility="hidden"/>`;
+    s += cfg.lineas.map((l, j) => `<circle class="pt${j}" r="4.5" fill="${l.color}" stroke="var(--panel)" stroke-width="2" visibility="hidden"/>`).join('');
+    s += `<rect class="zona" x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
+    cont.innerHTML = s;
+
+    const svg = $('svg', cont), tip = $('.tip', cont), guia = $('.guia', cont);
+    const mover = ev => {
+      const r = svg.getBoundingClientRect();
+      const x = (ev.clientX - r.left) * (W / r.width);
+      let i = 0, mejor = Infinity;
+      xs.forEach((v, j) => { const d = Math.abs(v - x); if (d < mejor) { mejor = d; i = j; } });
+      const p = puntos[i];
+      guia.setAttribute('x1', xs[i]); guia.setAttribute('x2', xs[i]); guia.setAttribute('visibility', 'visible');
+      cfg.lineas.forEach((l, j) => {
+        const c = $('.pt' + j, cont);
+        c.setAttribute('cx', xs[i]); c.setAttribute('cy', Y(p[l.key])); c.setAttribute('visibility', 'visible');
+      });
+      tip.innerHTML = cfg.tooltip(p);
+      tip.style.display = 'block';
+      const escala = r.width / W;
+      let left = xs[i] * escala + 14;
+      if (left + tip.offsetWidth > r.width) left = xs[i] * escala - tip.offsetWidth - 14;
+      tip.style.left = Math.max(0, left) + 'px';
+      tip.style.top = Math.max(0, Y(p[cfg.lineas[0].key]) * escala - tip.offsetHeight / 2) + 'px';
+    };
+    const salir = () => {
+      tip.style.display = 'none'; guia.setAttribute('visibility', 'hidden');
+      cfg.lineas.forEach((l, j) => $('.pt' + j, cont).setAttribute('visibility', 'hidden'));
+    };
+    const zona = $('.zona', cont);
+    zona.addEventListener('pointermove', mover);
+    zona.addEventListener('pointerdown', mover);
+    zona.addEventListener('pointerleave', salir);
+  };
+  dibujar();
+  redibujar.push(dibujar);
+}
+
+function sparkline(puntos) {
+  if (puntos.length < 2) return '<svg class="spark"></svg>';
+  const W = 300, H = 56;
+  const vals = puntos.map(p => p.min);
+  const y0 = Math.min(...vals), y1 = Math.max(...vals), r = y1 - y0 || 1;
+  const t0 = msDia(puntos[0].fecha), t1 = msDia(puntos[puntos.length - 1].fecha);
+  const X = f => (msDia(f) - t0) / (t1 - t0 || 1) * (W - 6) + 3;
+  const Y = v => 6 + (1 - (v - y0) / r) * (H - 12);
+  const d = puntos.map((p, i) => `${i ? 'L' : 'M'}${X(p.fecha).toFixed(1)},${Y(p.min).toFixed(1)}`).join('');
+  const u = puntos[puntos.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <path d="${d} L${W - 3},${H} L3,${H} Z" fill="var(--accent-band)"/>
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <circle cx="${X(u.fecha)}" cy="${Y(u.min)}" r="3" fill="var(--accent)"/></svg>`;
+}
+function tendencia(puntos, etiqueta) {
+  if (puntos.length < 2) return `<span class="trend flat">Sin datos anteriores</span>`;
+  const a = puntos[0].min, b = puntos[puntos.length - 1].min;
+  if (a === b) return `<span class="trend flat">Sin cambios ${etiqueta}</span>`;
+  return `<span class="trend ${b < a ? 'down' : 'up'}">${b < a ? '▼' : '▲'} ${clp(Math.abs(b - a))} (${pctTxt(b, a)}) ${etiqueta}</span>`;
+}
+
+// ================================================================ Rutas
+function leerRuta() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [ruta, query = ''] = h.split('?');
+  const partes = ruta.split('/').map(decodeURIComponent);
+  return {vista: partes[0] || '', arg: partes[1] || '', params: new URLSearchParams(query)};
+}
+let rutaActual = '';
+function route() {
+  redibujar = [];
+  const {vista, arg, params} = leerRuta();
+  const base = `${vista}/${arg}`;
+  if (base !== rutaActual) window.scrollTo(0, 0);
+  rutaActual = base;
+  let tab = {explorar: 'explorar', actividad: 'actividad', ajustes: 'ajustes'}[vista] || 'mis';
+  if (vista === 'seccion') tab = seccionDe(arg, filtrosDe(params)) ? 'mis' : 'explorar';
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  const v = $('#view');
+  if (vista === 'explorar' && arg) vistaCategoria(v, +arg, params);
+  else if (vista === 'explorar') vistaExplorar(v);
+  else if (vista === 'seccion' && arg) vistaSeccion(v, +arg, filtrosDe(params));
+  else if (vista === 'actividad') vistaActividad(v);
+  else if (vista === 'ajustes') vistaAjustes(v);
+  else vistaMis(v);
+}
+window.addEventListener('hashchange', route);
+let tResize;
+window.addEventListener('resize', () => { clearTimeout(tResize); tResize = setTimeout(() => redibujar.forEach(f => f()), 150); });
+const vigente = v => () => document.body.contains(v.firstElementChild) && v.dataset.ruta === location.hash;
+function marcarVista(v) { v.dataset.ruta = location.hash; return vigente(v); }
+
+// ================================================================ Mis secciones
+function vistaMis(v) {
+  const secs = D.config.secciones;
+  let html = `<div class="page-head"><div><h1>Mis secciones</h1>
+    <p>Cada sección es una búsqueda de SoloTodo (por ejemplo, un modelo de tarjeta de video o monitores de cierto tamaño). Te aviso cuando un producto cambia de precio, cuando aparece uno nuevo y cuando uno se queda sin stock.</p></div>
+    <span class="spacer"></span><a class="btn" href="#/explorar">${ICON.plus} Agregar sección</a></div>`;
+  if (!secs.length) {
+    v.innerHTML = html + `<div class="empty">Aún no vigilas ninguna sección.<br><br><a class="btn primary" href="#/explorar">Explorar SoloTodo</a></div>`;
+    return;
+  }
+  html += `<div class="cards">` + secs.map(s => {
+    const r = D.resumen[s.id] || {cantidad: 0};
+    const ultimo = D.eventos.find(e => e.seccion === s.id && e.evento !== 'seccion');
+    const avisos = AVISOS.map(([k, , , c]) => `<span class="aviso ${s[k] ? '' : 'off'}" title="${s[k] ? 'Aviso activado' : 'Aviso desactivado'}">${c}</span>`).join('');
+    return `<a class="scard" href="${urlDeSeccion(s)}" data-id="${esc(s.id)}">
+      <div class="scard-top">${r.imagen ? `<img src="${esc(r.imagen)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+        <div style="flex:1;min-width:0"><div class="sname">${esc(s.nombre)}</div>
+        <div class="ssub">${esc(s.categoria_nombre)} · ${plural(r.cantidad, 'producto')}</div></div></div>
+      <div class="sprice num">${r.cantidad ? clp(r.min) : '—'}<small>${r.cantidad ? 'el más barato' : 'sin stock ahora'}</small></div>
+      <div class="s-trend"><span class="trend flat">Cargando historial…</span></div>
+      <div class="s-spark"><div class="skeleton" style="height:56px"></div></div>
+      <div class="avisos">${avisos}</div>
+      <div class="slast">${ultimo ? `<b>${esc(TIPOS[ultimo.evento] || ultimo.evento)}</b> · ${esc(ultimo.nombre.split(' [')[0])} · ${hace(ultimo.fecha)}` : 'Sin cambios registrados todavía'}</div>
+    </a>`;
+  }).join('') + `<a class="scard add" href="#/explorar">${ICON.plus}Agregar otra sección</a></div>`;
+  v.innerHTML = html;
+
+  for (const s of secs) {
+    const card = $(`.scard[data-id="${CSS.escape(s.id)}"]`, v);
+    historial(s.categoria, s.filtros).then(h => {
+      const pts = recortar(h.puntos, 30);
+      $('.s-spark', card).innerHTML = sparkline(pts);
+      $('.s-trend', card).innerHTML = tendencia(pts, 'en 30 días');
+    }).catch(() => { $('.s-trend', card).innerHTML = '<span class="trend flat">No se pudo cargar el historial</span>'; $('.s-spark', card).innerHTML = ''; });
+  }
+}
+
+// ================================================================ Explorar: categorías
+function vistaExplorar(v) {
+  const populares = POPULARES.map(([id, ico]) => [CATS.find(c => c.id === id), ico]).filter(([c]) => c);
+  const todas = [...CATS].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  v.innerHTML = `
+    <div class="page-head"><div><h1>Explorar SoloTodo</h1>
+      <p>Elige una categoría, filtra lo que te interesa y vigila la búsqueda como una sección.</p></div></div>
+    <div class="panel">
+      <div class="panel-head"><h2>¿Ya tienes una búsqueda en SoloTodo?</h2></div>
+      <p class="muted" style="margin:-6px 0 12px">Pega el enlace de una categoría con filtros (por ejemplo, de solotodo.cl/monitores después de filtrar) y la abro aquí.</p>
+      <form class="paste" id="formEnlace"><input class="input" id="enlace" placeholder="https://www.solotodo.cl/monitores?…" autocomplete="off"><button class="btn primary">Abrir búsqueda</button></form>
+    </div>
+    <div class="toolbar"><h2 style="margin:0;font-size:16px">Categorías populares</h2><span class="spacer"></span>
+      <label class="search">${ICON.search}<input class="input" id="buscarCat" placeholder="Buscar categoría (ej: monitores, ram)"></label></div>
+    <div class="cat-grid" id="populares">${populares.map(([c, ico]) => `<a class="cat" href="#/explorar/${c.id}"><span class="ico">${ico}</span>${esc(c.nombre)}</a>`).join('')}</div>
+    <h2 style="font-size:16px;margin:26px 0 10px">Todas las categorías</h2>
+    <div class="panel"><div class="cat-list" id="todas">${todas.map(c => `<a href="#/explorar/${c.id}" data-n="${esc(lower(c.nombre))}">${esc(c.nombre)}</a>`).join('')}</div></div>`;
+  $('#buscarCat', v).oninput = e => {
+    const q = lower(e.target.value.trim()).normalize('NFD').replace(/[̀-ͯ]/g, '');
+    $$('#todas a', v).forEach(a => a.classList.toggle('hidden', q && !a.dataset.n.normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q)));
+    $('#populares', v).classList.toggle('hidden', !!q);
+  };
+  $('#formEnlace', v).onsubmit = e => {
+    e.preventDefault();
+    const destino = desdeEnlace($('#enlace', v).value);
+    if (destino.error) { avisar(destino.error, 5000); return; }
+    location.hash = urlSeccion(destino.cat, destino.filtros);
+  };
+}
+
+function desdeEnlace(texto) {
+  let u;
+  try { u = new URL(texto.trim()); } catch { return {error: 'Eso no parece un enlace. Cópialo desde la barra de direcciones de SoloTodo.'}; }
+  if (!/(^|\.)solotodo\.c[lo]m?$/.test(u.hostname) && !u.hostname.includes('solotodo')) return {error: 'El enlace debe ser de solotodo.cl.'};
+  const slug = u.pathname.split('/').filter(Boolean)[0] || '';
+  if (slug === 'products') return {error: 'Ese es el enlace de un producto. Pega el de una categoría (con o sin filtros).'};
+  const norm = s => lower(s).replace(/[-_]/g, '');
+  const cat = CATS.find(c => norm(c.slug) === norm(slug));
+  if (!cat) return {error: `No reconozco la categoría «${slug}» de ese enlace.`};
+  const ignorar = /^(ordering|page|page_size|offset|format|search|utm_.*)$/;
+  const f = {};
+  for (const [k, v] of u.searchParams) if (!ignorar.test(k) && v !== '') (f[k] ||= []).push(v);
+  return {cat: cat.id, filtros: f};
+}
+
+// ================================================================ Explorar: una categoría
+async function vistaCategoria(v, cat, params) {
+  const sigue = marcarVista(v);
+  const f = filtrosDe(params);
+  const agrupar = params.has('agrupar') ? params.get('agrupar') : (AGRUPAR_DEFECTO[cat] || '');
+  const yaHay = $('.explore', v) && v.dataset.cat === String(cat);
+  if (!yaHay) {
+    v.dataset.cat = cat;
+    v.innerHTML = `<div class="crumbs"><a href="#/explorar">Explorar</a><span class="sep">/</span><span>${esc(nombreCat(cat))}</span></div>
+      <div class="explore"><aside class="filters" id="aside"><div class="loading">Cargando filtros…</div></aside>
+      <section id="res"><div class="panel"><div class="skeleton" style="height:60px"></div></div><div class="loading">Buscando en SoloTodo…</div></section></div>`;
+  } else {
+    $('#res', v).style.opacity = .55;
+  }
+  let layout, res;
+  try {
+    [layout, res] = await Promise.all([filtrosCat(cat), buscar(cat, f, {agrupar: agrupar === 'ninguno' ? '' : agrupar})]);
+  } catch (e) {
+    if (sigue()) $('#res', v).innerHTML = `<div class="empty">No se pudo consultar SoloTodo: ${esc(e.message)}</div>`;
+    return;
+  }
+  if (!sigue()) return;
+  pintarFiltros($('#aside', v), cat, layout, f, res, agrupar);
+  pintarResultados($('#res', v), cat, layout, f, res, agrupar);
+  $('#res', v).style.opacity = 1;
+}
+
+function pintarFiltros(aside, cat, layout, f, res, agrupar) {
+  const ir = nf => { location.hash = urlExplorar(cat, nf, agrupar === (AGRUPAR_DEFECTO[cat] || '') ? '' : agrupar); };
+  const abiertos = new Set($$('details[open]', aside).map(d => d.dataset.g));
+  const primera = !aside.querySelector('details');
+  aside.innerHTML = layout.map((g, gi) => {
+    const activos = g.filtros.filter(d => f[d.nombre] || f[d.nombre + '_min'] || f[d.nombre + '_max']).length;
+    const abierto = primera ? (gi === 0 || activos) : (abiertos.has(String(gi)) || activos);
+    return `<details data-g="${gi}" ${abierto ? 'open' : ''}><summary>${esc(g.titulo)}${activos ? `<span class="n">${activos}</span>` : ''}</summary>
+      ${g.filtros.map(d => controlFiltro(d, f, res.aggs[d.nombre] || {})).join('')}</details>`;
+  }).join('') || '<div class="loading">Esta categoría no tiene filtros.</div>';
+  $$('select[data-k]', aside).forEach(sel => sel.onchange = () => {
+    const nf = structuredClone(f);
+    for (const k of sel.dataset.borra.split(',')) if (k) delete nf[k];
+    if (sel.value !== '' && sel.value !== '__varios') nf[sel.dataset.k] = [sel.value];
+    else delete nf[sel.dataset.k];
+    ir(nf);
+  });
+}
+
+function controlFiltro(d, f, agg) {
+  const n = d.nombre;
+  const opt = (val, txt, sel) => `<option value="${esc(val)}" ${sel ? 'selected' : ''}>${esc(txt)}</option>`;
+  const cuenta = id => agg[id];
+  if (d.tipo === 'bool') {
+    const v = f[n]?.[0] ?? '';
+    return `<label class="fl ${v ? 'on' : ''}" ${d.nota ? `title="${esc(d.nota)}"` : ''}>${esc(d.titulo)}${d.nota ? ' <span class="nota-filtro">· según tiendas</span>' : ''}<select class="select" data-k="${n}" data-borra="">
+      ${opt('', 'Cualquiera', !v)}${opt('1', `Sí${cuenta('1') ? ` (${cuenta('1')})` : ''}`, v === '1')}${opt('0', `No${cuenta('0') ? ` (${cuenta('0')})` : ''}`, v === '0')}</select></label>`;
+  }
+  if (d.tipo === 'exact') {
+    const sel = f[n] || [];
+    const opciones = d.opciones.filter(o => cuenta(o.id) || sel.includes(o.id));
+    if (!opciones.length && !sel.length) return '';
+    const ordenadas = opciones.length > 12 ? [...opciones].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', {numeric: true})) : opciones;
+    return `<label class="fl ${sel.length ? 'on' : ''}">${esc(d.titulo)}<select class="select" data-k="${n}" data-borra="">
+      ${opt('', 'Todos', !sel.length)}${sel.length > 1 ? opt('__varios', `${sel.length} seleccionados`, true) : ''}
+      ${ordenadas.map(o => opt(o.id, `${o.nombre}${cuenta(o.id) ? ` (${cuenta(o.id)})` : ''}`, sel.length === 1 && sel[0] === o.id)).join('')}</select></label>`;
+  }
+  const mn = f[n + '_min']?.[0] || '', mx = f[n + '_max']?.[0] || '';
+  const disponibles = d.opciones.filter(o => cuenta(o.id) || o.id === mn || o.id === mx);
+  const lista = disponibles.length ? disponibles : d.opciones;
+  if (d.tipo === 'gte') {
+    return `<label class="fl ${mn ? 'on' : ''}">${esc(d.titulo)}<select class="select" data-k="${n}_min" data-borra="">
+      ${opt('', 'Cualquiera', !mn)}${lista.map(o => opt(o.id, `${o.nombre} o más`, o.id === mn)).join('')}</select></label>`;
+  }
+  if (d.tipo === 'lte') {
+    return `<label class="fl ${mx ? 'on' : ''}">${esc(d.titulo)}<select class="select" data-k="${n}_max" data-borra="">
+      ${opt('', 'Cualquiera', !mx)}${lista.map(o => opt(o.id, `hasta ${o.nombre}`, o.id === mx)).join('')}</select></label>`;
+  }
+  return `<div class="fl ${mn || mx ? 'on' : ''}">${esc(d.titulo)}<div class="fl-pair">
+    <select class="select" data-k="${n}_min" data-borra="" aria-label="${esc(d.titulo)} desde">${opt('', 'Desde', !mn)}${lista.map(o => opt(o.id, o.nombre, o.id === mn)).join('')}</select>
+    <select class="select" data-k="${n}_max" data-borra="" aria-label="${esc(d.titulo)} hasta">${opt('', 'Hasta', !mx)}${lista.map(o => opt(o.id, o.nombre, o.id === mx)).join('')}</select></div></div>`;
+}
+
+function pintarResultados(cont, cat, layout, f, res, agrupar) {
+  const defs = layout.flatMap(g => g.filtros);
+  const ets = etiquetas(layout, f);
+  const sec = seccionDe(cat, f);
+  const ps = res.productos;
+  const opcionesAgrupar = defs.filter(d => (d.tipo === 'exact' || d.tipo === 'range') && d.opciones.length > 1);
+  cont.innerHTML = `
+    <div class="panel">
+      <div class="result-head">
+        <div style="flex:1;min-width:240px">
+          <h2>${esc(sec?.nombre || res.nombre)}</h2>
+          <div class="muted">${plural(res.cantidad, 'producto')}${ps.length ? ` · desde <b class="num" style="color:var(--text)">${clp(ps[0].precio)}</b>` : ''}</div>
+        </div>
+        <a class="btn" href="${urlSeccion(cat, f)}">Ver historial y detalle</a>
+        ${sec ? `<button class="watch on" id="rUnwatch">${ICON.check} Vigilando</button>` : `<button class="btn primary" id="rWatch">${ICON.bell} Vigilar esta búsqueda</button>`}
+      </div>
+      ${ets.length ? `<div class="chips" style="margin-top:14px">${ets.map((e, i) => `<span class="chip" title="${esc(e.titulo || '')}">${esc(e.texto)}<button data-quitar="${i}" aria-label="Quitar filtro">${ICON.x}</button></span>`).join('')}
+        <button class="btn ghost small" id="limpiar">Limpiar filtros</button></div>` : ''}
+    </div>
+    ${!res.completo ? `<div class="note">Mostrando los ${plural(ps.length, 'producto')} más baratos de ${res.cantidad.toLocaleString('es-CL')}. Usa los filtros para acotar la búsqueda.</div>` : ''}
+    <div class="toolbar">
+      <label>Agrupar por <select class="select" id="agrupar">
+        <option value="">Sin agrupar (lista de productos)</option>
+        ${opcionesAgrupar.map(d => `<option value="${d.nombre}" ${d.nombre === agrupar ? 'selected' : ''}>${esc(d.titulo)}</option>`).join('')}
+      </select></label>
+      <span class="spacer"></span>
+      <label class="search">${ICON.search}<input class="input" id="filtroTexto" placeholder="Filtrar por nombre"></label>
+    </div>
+    <div id="lista"></div>`;
+
+  $('#rWatch', cont)?.addEventListener('click', e => vigilar(cat, f, e.currentTarget));
+  $('#rUnwatch', cont)?.addEventListener('click', () => dejarDeVigilar(sec));
+  $$('[data-quitar]', cont).forEach(b => b.onclick = () => {
+    const nf = structuredClone(f);
+    ets[+b.dataset.quitar].claves.forEach(k => delete nf[k]);
+    location.hash = urlExplorar(cat, nf, agrupar === (AGRUPAR_DEFECTO[cat] || '') ? '' : agrupar);
+  });
+  $('#limpiar', cont)?.addEventListener('click', () => { location.hash = urlExplorar(cat, {}, ''); });
+  $('#agrupar', cont).onchange = e => { location.hash = urlExplorar(cat, f, e.target.value === (AGRUPAR_DEFECTO[cat] || '') ? '' : (e.target.value || 'ninguno')); };
+
+  const lista = $('#lista', cont);
+  const def = defs.find(d => d.nombre === agrupar);
+  const pintar = () => {
+    const q = lower($('#filtroTexto', cont).value.trim());
+    if (res.grupos && def) {
+      const filtroGrupo = g => def.tipo === 'range' ? {[def.nombre + '_min']: [g.id], [def.nombre + '_max']: [g.id]} : {[def.nombre]: [g.id]};
+      const grupos = res.grupos.filter(g => !q || lower(g.nombre).includes(q));
+      lista.innerHTML = grupos.length ? `<div class="list">${grupos.map(g => {
+        const nf = {...structuredClone(f), ...filtroGrupo(g)};
+        return `<a class="mrow" href="${urlSeccion(cat, nf)}">
+          <div style="min-width:0"><b>${esc(corto(g.nombre))}</b><div class="muted" style="font-size:12.5px">${plural(g.cantidad, 'producto')}</div></div>
+          <div class="m-price num">${g.desde != null ? `<b>${clp(g.desde)}</b><div class="muted" style="font-size:12.5px">desde</div>` : ''}</div>
+          <div class="m-range num muted">${g.hasta != null && g.hasta !== g.desde ? `hasta ${clp(g.hasta)}` : ''}</div>
+          ${botonVigilar(cat, nf)}
+          <span class="chev">${ICON.chev}</span></a>`;
+      }).join('')}</div>` : `<div class="empty">Nada coincide con «${esc(q)}».</div>`;
+      conectarBotonesVigilar(lista);
+    } else {
+      const filtrados = ps.filter(p => !q || lower(p.nombre).includes(q));
+      let n = 60;
+      const pintarProductos = () => {
+        lista.innerHTML = filtrados.length ? `<div class="list">${filtrados.slice(0, n).map(p => `
+          <a class="prod-main" href="${esc(p.url)}" target="_blank" rel="noopener">
+            <img class="thumb" src="${esc(p.imagen)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+            <div style="min-width:0"><span class="pname">${esc(p.nombre_corto)}</span><div class="pdesc">${esc(p.descripcion || p.marca)}</div></div>
+            <div class="price num"><div class="big">${clp(p.precio)}</div>${p.precio_normal > p.precio ? `<div class="delta none">normal ${clp(p.precio_normal)}</div>` : ''}</div>
+            <span class="chev">${ICON.ext}</span></a>`).join('')}
+          ${filtrados.length > n ? `<button class="more" id="mas">Mostrar más (${(filtrados.length - n).toLocaleString('es-CL')} restantes)</button>` : ''}</div>`
+          : `<div class="empty">${q ? `Nada coincide con «${esc(q)}».` : 'No hay productos con estos filtros.'}</div>`;
+        $('#mas', lista)?.addEventListener('click', () => { n += 60; pintarProductos(); });
+      };
+      pintarProductos();
+    }
+  };
+  $('#filtroTexto', cont).oninput = pintar;
+  pintar();
+}
+
+// ================================================================ Detalle de sección
+async function vistaSeccion(v, cat, f) {
+  const sigue = marcarVista(v);
+  v.innerHTML = `<div class="loading">Buscando en SoloTodo…</div>`;
+  let layout, res;
+  try {
+    [layout, res] = await Promise.all([filtrosCat(cat), buscar(cat, f, {todo: true})]);
+  } catch (e) {
+    if (sigue()) v.innerHTML = `<div class="empty">No se pudo consultar SoloTodo: ${esc(e.message)}</div>`;
+    return;
+  }
+  if (!sigue()) return;
+  const sec = seccionDe(cat, f);
+  const nombre = sec?.nombre || res.nombre;
+  const ps = res.productos;
+  const ej = ps[0];
+  const ets = etiquetas(layout, f);
+  const promedio = ps.length ? Math.round(ps.reduce((s, p) => s + p.precio, 0) / ps.length) : null;
+  const crumbs = sec
+    ? `<a href="#/">Mis secciones</a><span class="sep">/</span><span>${esc(nombre)}</span>`
+    : `<a href="#/explorar">Explorar</a><span class="sep">/</span><a href="${urlExplorar(cat, {}, '')}">${esc(nombreCat(cat))}</a><span class="sep">/</span><span>${esc(nombre)}</span>`;
+
+  let html = `<div class="crumbs">${crumbs}</div>
+    <div class="title-row"><div style="flex:1;min-width:260px">
+        <h1>${esc(nombre)}${sec ? ` <button class="icon-btn" id="renombrar" title="Cambiar nombre">${ICON.edit}</button>` : ''}</h1>
+        <div class="sub"><span>${esc(nombreCat(cat))} · ${plural(res.cantidad, 'producto')} en SoloTodo</span>
+          ${ets.map(e => `<span class="chip plain" title="${esc(e.titulo || '')}">${esc(e.texto)}</span>`).join('')}</div></div>
+      <a class="btn" href="${urlExplorar(cat, f, '')}">${ICON.sliders} Ajustar filtros</a>
+      ${sec ? `<button class="btn ghost danger" id="btnQuitar">Dejar de vigilar</button>` : ''}
+    </div>`;
+  if (sec) {
+    html += `<div class="panel alert-box"><span class="label">${ICON.bell}Avisarme de:</span>
+      ${AVISOS.map(([k, t, d]) => `<label class="switch"><input type="checkbox" data-aviso="${k}" ${sec[k] ? 'checked' : ''}><span>${t}<small>${d}</small></span></label>`).join('')}</div>`;
+  } else {
+    html += `<div class="panel cta"><p><b>¿Te interesa esta sección?</b> Vigílala y te aviso cuando cualquiera de sus ${plural(res.cantidad, 'producto')} cambie de precio, cuando aparezca uno nuevo y cuando uno se quede sin stock.</p>
+      <button class="btn primary" id="btnVigilar">${ICON.bell} Vigilar esta sección</button></div>`;
+  }
+  if (!res.completo) html += `<div class="note">Esta búsqueda tiene ${res.cantidad.toLocaleString('es-CL')} productos; se muestran y vigilan los ${ps.length.toLocaleString('es-CL')} más baratos. Ajusta los filtros para acotarla.</div>`;
+  html += `<div class="stats">
+      <div class="stat"><div class="label">Más barato hoy</div><div class="value num">${clp(ej?.precio)}</div><div class="sub" title="${esc(ej?.nombre_corto)}">${esc(ej?.nombre_corto || 'Sin stock')}</div></div>
+      <div class="stat"><div class="label">Precio promedio hoy</div><div class="value num">${clp(promedio)}</div><div class="sub">${ps.length ? `de ${clp(ej.precio)} a ${clp(ps[ps.length - 1].precio)}` : ''}</div></div>
+      <div class="stat" id="stMin"><div class="label">Mínimo del periodo</div><div class="value"><div class="skeleton" style="height:28px;width:70%"></div></div><div class="sub">&nbsp;</div></div>
+      <div class="stat" id="stVar"><div class="label">Variación del más barato</div><div class="value"><div class="skeleton" style="height:28px;width:60%"></div></div><div class="sub">&nbsp;</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Historial de precios de la sección</h2><span class="spacer"></span>
+        <div class="seg" id="rangos">${RANGOS.map(([d, t]) => `<button data-d="${d}" class="${d === rango ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+      <div class="legend" style="margin-bottom:10px"><span><i style="background:var(--accent)"></i>Más barato</span><span><i style="background:var(--avg)"></i>Promedio</span><span><i class="band"></i>Rango entre el más barato y el más caro</span><span><i style="background:var(--line-2);height:8px"></i>Productos disponibles</span></div>
+      <div class="chart-box" id="chart"><div class="loading">Descargando el historial de SoloTodo…${ps.length > 20 ? ' (puede tardar unos segundos la primera vez)' : ''}</div></div>
+      <div class="footnote" id="nota">Precios diarios de SoloTodo para cada producto (el más barato entre sus tiendas). Pasa el mouse sobre el gráfico para ver el detalle de cada día.</div>
+    </div>
+    <div class="panel" style="padding:0;overflow:hidden">
+      <div class="panel-head" style="padding:16px 16px 0"><h2>Productos</h2><span class="muted">${ps.length.toLocaleString('es-CL')}</span><span class="spacer"></span>
+        <select class="select" id="ordenProd"><option value="precio">Más baratos primero</option><option value="-precio">Más caros primero</option><option value="cambio">Mayor baja en el periodo</option><option value="nombre">Nombre</option></select></div>
+      <div id="prods"></div>
+    </div>
+    <div class="panel" id="actSec"></div>`;
+  v.innerHTML = html;
+
+  $('#btnVigilar', v)?.addEventListener('click', e => vigilar(cat, f, e.currentTarget, nombre));
+  $('#btnQuitar', v)?.addEventListener('click', () => dejarDeVigilar(sec));
+  $('#renombrar', v)?.addEventListener('click', async () => {
+    const nuevo = prompt('Nombre de la sección:', sec.nombre);
+    if (!nuevo || nuevo.trim() === sec.nombre) return;
+    try { await api('/api/secciones', {accion: 'renombrar', id: sec.id, nombre: nuevo}); await cargarDatos(); avisar('Nombre actualizado.'); route(); }
+    catch (e) { avisar(e.message); }
+  });
+  $$('[data-aviso]', v).forEach(chk => chk.onchange = async () => {
+    try {
+      await api('/api/secciones', {accion: 'avisos', id: sec.id, avisos: {[chk.dataset.aviso]: chk.checked}});
+      sec[chk.dataset.aviso] = chk.checked;
+      avisar(`${AVISOS.find(a => a[0] === chk.dataset.aviso)[1]}: aviso ${chk.checked ? 'activado' : 'desactivado'}.`);
+    } catch (e) { chk.checked = !chk.checked; avisar(e.message); }
+  });
+
+  const evs = sec ? D.eventos.filter(e => e.seccion === sec.id).slice(0, 12) : [];
+  $('#actSec').innerHTML = `<div class="panel-head"><h2>Actividad reciente</h2><span class="spacer"></span>${evs.length ? `<a class="btn ghost" href="#/actividad" id="verTodo">Ver todo</a>` : ''}</div>` +
+    (evs.length ? `<table class="events">${evs.map(e => filaEvento(e, false)).join('')}</table>`
+      : `<div class="empty">${sec ? 'Aún no hay cambios en esta sección desde que la vigilas.' : 'Vigila esta sección para registrar sus cambios aquí.'}</div>`);
+  $('#verTodo', v)?.addEventListener('click', () => { filtroAct = sec.id; });
+
+  let H = null;
+  $('#ordenProd', v).onchange = () => pintarProductos(ps, H);
+  pintarProductos(ps, null);
+  $$('#rangos button', v).forEach(b => b.onclick = () => {
+    rango = +b.dataset.d; ls.set('pricetec-rango', rango);
+    $$('#rangos button', v).forEach(x => x.classList.toggle('on', x === b));
+    pintarHistorial(H, ps); pintarProductos(ps, H);
+  });
+  try {
+    H = await historial(cat, f);
+  } catch (e) {
+    if (sigue()) $('#chart').innerHTML = `<div class="empty">No se pudo cargar el historial: ${esc(e.message)}</div>`;
+    return;
+  }
+  if (!sigue()) return;
+  if (H.parcial) $('#nota').textContent = `Historial calculado con los ${H.usados} productos más baratos de hoy. Pasa el mouse sobre el gráfico para ver el detalle de cada día.`;
+  pintarHistorial(H, ps);
+  pintarProductos(ps, H);
+}
+
+function etiquetaRango() { return {30: 'en 30 días', 90: 'en 3 meses', 180: 'en 6 meses', 365: 'en 1 año'}[rango]; }
+
+function pintarHistorial(H, ps) {
+  if (!H) return;
+  const pts = recortar(H.puntos, rango);
+  const nombreDe = id => ps.find(p => p.id === id)?.nombre_corto || 'Producto que hoy no está en la lista';
+  if (pts.length) {
+    const minP = pts.reduce((a, b) => b.min < a.min ? b : a);
+    const hoy = pts[pts.length - 1], a = pts[0], d = hoy.min - a.min;
+    const periodo = {30: 'de los últimos 30 días', 90: 'de los últimos 3 meses', 180: 'de los últimos 6 meses', 365: 'del último año'}[rango];
+    $('#stMin').innerHTML = `<div class="label">Mínimo ${periodo}</div><div class="value num">${clp(minP.min)}</div>
+      <div class="sub" title="${esc(nombreDe(minP.id_min))}">${minP.fecha === hoy.fecha ? '¡Es el precio de hoy!' : `el ${fdia(minP.fecha)} · ${esc(nombreDe(minP.id_min))}`}</div>`;
+    $('#stVar').innerHTML = `<div class="label">Variación ${etiquetaRango()}</div>
+      <div class="value num" style="color:${d < 0 ? 'var(--down)' : d > 0 ? 'var(--up)' : 'inherit'}">${d === 0 ? 'Sin cambios' : (d < 0 ? '▼ ' : '▲ ') + pctTxt(hoy.min, a.min)}</div>
+      <div class="sub">${d === 0 ? `se mantiene en ${clp(a.min)}` : `de ${clp(a.min)} (${fdia(a.fecha)}) a ${clp(hoy.min)}`}</div>`;
+  }
+  grafico($('#chart'), pts, {
+    alto: 300, banda: true, barras: true,
+    lineas: [{key: 'min', color: 'var(--accent)', ancho: 2.5}, {key: 'promedio', color: 'var(--avg)', ancho: 1.8, guion: '5 4'}],
+    tooltip: p => `<div class="t-date">${fdiaLargo(p.fecha)}</div>
+      <div class="t-row"><span>Más barato</span><b class="num" style="color:var(--accent)">${clp(p.min)}</b></div>
+      <div class="t-name">${esc(nombreDe(p.id_min))}</div>
+      <div class="t-row"><span>Promedio</span><b class="num">${clp(p.promedio)}</b></div>
+      <div class="t-row"><span>Más caro</span><b class="num">${clp(p.max)}</b></div>
+      <div class="t-row"><span>Productos disponibles</span><b class="num">${p.cantidad}</b></div>`,
+  });
+}
+
+function pintarProductos(ps, H) {
+  const cont = $('#prods');
+  if (!cont) return;
+  if (!ps.length) { cont.innerHTML = `<div class="empty" style="margin:16px">No hay productos disponibles ahora.</div>`; return; }
+  const c = corte(rango);
+  const info = p => {
+    const serie = (H?.productos[p.id]?.serie || []).filter(([f]) => f >= c);
+    const inicio = serie.length ? serie[0][1] : null;
+    const minimo = serie.length ? Math.min(...serie.map(s => s[1])) : null;
+    return {serie, inicio, minimo, cambio: inicio ? (p.precio - inicio) / inicio : 0};
+  };
+  const datos = ps.map(p => ({p, ...info(p)}));
+  datos.sort({
+    precio: (a, b) => a.p.precio - b.p.precio,
+    '-precio': (a, b) => b.p.precio - a.p.precio,
+    cambio: (a, b) => a.cambio - b.cambio,
+    nombre: (a, b) => a.p.nombre_corto.localeCompare(b.p.nombre_corto),
+  }[$('#ordenProd').value]);
+  const masBarato = ps[0].id;
+  let n = 80;
+  const pintar = () => {
+    cont.innerHTML = datos.slice(0, n).map(({p, inicio, minimo}) => {
+      let delta = H?.productos[p.id] ? `<div class="delta none">sin cambios ${etiquetaRango()}</div>` : `<div class="delta none">&nbsp;</div>`;
+      if (inicio && inicio !== p.precio) {
+        const d = p.precio - inicio;
+        delta = `<div class="delta ${d < 0 ? 'down' : 'up'}">${d < 0 ? '▼' : '▲'} ${pctTxt(p.precio, inicio)} ${etiquetaRango()}</div>`;
+      }
+      const tags = [
+        p.id === masBarato ? '<span class="tag best">El más barato</span>' : '',
+        minimo != null && p.precio <= minimo && inicio !== p.precio ? '<span class="tag best">Mínimo del periodo</span>' : '',
+        p.precio_normal > p.precio ? `<span>Normal ${clp(p.precio_normal)}</span>` : '',
+      ].join('');
+      return `<article class="prod ${abiertos.has(p.id) ? 'open' : ''}" data-id="${esc(p.id)}">
+        <div class="prod-main">
+          <img class="thumb" src="${esc(p.imagen)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+          <div style="min-width:0"><a class="pname" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.nombre_corto)}</a>
+            ${p.descripcion ? `<div class="pdesc">${esc(p.descripcion)}</div>` : ''}<div class="pmeta">${tags}</div></div>
+          <div class="price num"><div class="big">${clp(p.precio)}</div>${delta}</div>
+          <span class="chev">${ICON.chev}</span>
+        </div>
+        <div class="detail"></div>
+      </article>`;
+    }).join('') + (datos.length > n ? `<button class="more" id="masProd">Mostrar más (${datos.length - n} restantes)</button>` : '');
+    $('#masProd', cont)?.addEventListener('click', () => { n += 80; pintar(); });
+    $$('.prod', cont).forEach(el => {
+      const p = ps.find(x => x.id === el.dataset.id);
+      const det = $('.detail', el);
+      const llenar = () => {
+        const d = info(p);
+        const tiendas = H?.productos[p.id]?.tiendas || [];
+        det.innerHTML = `<div class="detail-grid">
+          <div><div class="chart-box"></div><div class="footnote">${H?.productos[p.id] ? `Precio "desde" de este producto ${etiquetaRango()}${d.minimo != null ? ` · mínimo ${clp(d.minimo)}` : ''} · los tramos vacíos son días sin stock` : 'El historial se calcula solo para los productos más baratos de la sección.'}</div></div>
+          <div class="stores"><h4>${tiendas.length ? `Disponible en ${plural(tiendas.length, 'tienda')}` : 'Tiendas'}</h4>
+            ${tiendas.length ? tiendas.map(t => `<a class="store" href="${esc(t.url)}" target="_blank" rel="noopener"><span>${esc(t.tienda)}</span><span class="s-price num">${clp(t.precio)} ${ICON.ext}</span></a>`).join('')
+              : `<a class="store" href="${esc(p.url)}" target="_blank" rel="noopener"><span>Ver tiendas en SoloTodo</span>${ICON.ext}</a>`}
+          </div></div>`;
+        const box = $('.chart-box', det);
+        if (!H) box.innerHTML = '<div class="loading">Cargando historial…</div>';
+        else if (!H.productos[p.id]) box.innerHTML = '';
+        else grafico(box, d.serie.map(([fecha, precio]) => ({fecha, precio})), {
+          alto: 180, lineas: [{key: 'precio', color: 'var(--accent)', ancho: 2.2}],
+          tooltip: q => `<div class="t-date">${fdiaLargo(q.fecha)}</div><div class="t-row"><span>Precio</span><b class="num">${clp(q.precio)}</b></div>`,
+        });
+      };
+      if (abiertos.has(p.id)) llenar();
+      $('.prod-main', el).onclick = e => {
+        if (e.target.closest('a')) return;
+        const abrir = !abiertos.has(p.id);
+        abrir ? abiertos.add(p.id) : abiertos.delete(p.id);
+        el.classList.toggle('open', abrir);
+        if (abrir) llenar();
+      };
+    });
+  };
+  pintar();
+}
+
+// ================================================================ Actividad
+function filaEvento(e, conSeccion = true) {
+  const nombre = e.evento === 'seccion' ? `${e.seccion_nombre} · ${e.detalle} productos` : e.nombre.split(' [')[0];
+  let precio = clp(+e.precio);
+  if (e.precio_anterior) precio = `<span class="muted">${clp(+e.precio_anterior)} →</span> ${precio}`;
+  if (e.evento === 'seccion') precio = `<span class="muted">desde</span> ${precio}`;
+  if (e.evento === 'sin_stock') precio = `<span class="muted">último</span> ${precio}`;
+  const s = D.config.secciones.find(x => x.id === e.seccion);
+  const f = e.fecha;
+  return `<tr>
+    <td class="when">${esc(f.slice(8, 10) + '/' + f.slice(5, 7) + ' ' + f.slice(11))}</td>
+    <td style="width:1%"><span class="kind k-${esc(e.evento)}">${esc(TIPOS[e.evento] || e.evento)}</span></td>
+    <td><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(nombre)}</a></td>
+    ${conSeccion ? `<td class="ev-sec">${s ? `<a href="${urlDeSeccion(s)}" style="font-weight:500">${esc(s.nombre)}</a>` : esc(e.seccion_nombre || '')}</td>` : ''}
+    <td class="ev-price num">${precio}</td></tr>`;
+}
+
+function vistaActividad(v) {
+  const ids = [...new Set(D.eventos.map(e => e.seccion).filter(Boolean))];
+  const nombres = Object.fromEntries(D.eventos.map(e => [e.seccion, e.seccion_nombre]));
+  D.config.secciones.forEach(s => nombres[s.id] = s.nombre);
+  if (filtroAct !== 'todas' && !ids.includes(filtroAct)) filtroAct = 'todas';
+  const evs = D.eventos.filter(e => filtroAct === 'todas' || e.seccion === filtroAct);
+  v.innerHTML = `<div class="page-head"><div><h1>Actividad</h1><p>Todos los cambios detectados en tus secciones, del más reciente al más antiguo.</p></div></div>
+    ${ids.length > 1 ? `<div class="toolbar"><div class="seg" id="filtroAct"><button data-s="todas" class="${filtroAct === 'todas' ? 'on' : ''}">Todas</button>${ids.map(id => `<button data-s="${esc(id)}" class="${id === filtroAct ? 'on' : ''}">${esc(nombres[id] || id)}</button>`).join('')}</div></div>` : ''}
+    <div class="panel" style="padding:8px">${evs.length ? `<table class="events">${evs.map(e => filaEvento(e)).join('')}</table>`
+      : `<div class="empty" style="border:0">Aún no hay novedades. Aquí aparecerán los cambios de precio, productos nuevos y productos sin stock.</div>`}</div>`;
+  $$('#filtroAct button', v).forEach(b => b.onclick = () => { filtroAct = b.dataset.s; vistaActividad(v); });
+}
+
+// ================================================================ Ajustes
+function vistaAjustes(v) {
+  const c = D.config;
+  const opciones = [[10, '10 minutos'], [15, '15 minutos'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [240, '4 horas']];
+  if (!opciones.some(o => o[0] === c.intervalo_minutos)) opciones.push([c.intervalo_minutos, `${c.intervalo_minutos} minutos`]);
+  v.innerHTML = `<div class="page-head"><div><h1>Ajustes</h1><p>Los avisos de cada sección se configuran dentro de la sección.</p></div></div>
+    <div class="panel"><form class="settings" id="formAjustes">
+      <label class="field"><span>Revisar cada</span>
+        <select class="select" id="sIntervalo">${opciones.map(([m, t]) => `<option value="${m}" ${m === c.intervalo_minutos ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <small>Al cambiarlo se actualiza la tarea programada de Windows.</small></label>
+      <label class="field"><span>Avisar cambios de precio desde</span>
+        <input class="input num" id="sMinimo" inputmode="numeric" autocomplete="off" value="${clp(c.cambio_minimo_clp)}">
+        <small>Cambios menores a este monto se ignoran. Usa $1 para recibir todos.</small></label>
+      <div><button class="btn primary" type="submit">Guardar ajustes</button></div>
+    </form></div>
+    <div class="panel"><div class="panel-head"><h2>Revisión automática</h2></div>
+      <p class="muted" style="margin-top:-6px">La tarea programada revisa SoloTodo aunque esta ventana esté cerrada.</p>
+      <div class="task" id="tarea"><span class="muted">Consultando…</span></div>
+      <div style="margin-top:16px"><button class="btn" id="btnTest">Enviar notificación de prueba</button></div></div>`;
+  const m = $('#sMinimo', v);
+  m.oninput = () => { const n = digitos(m.value); m.value = n ? clp(n) : ''; };
+  $('#formAjustes', v).onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const r = await api('/api/ajustes', {intervalo_minutos: +$('#sIntervalo').value, cambio_minimo_clp: Math.max(1, digitos(m.value))});
+      avisar(r.mensajes.length ? r.mensajes.join(' ') : 'Ajustes guardados.', 5000);
+      await cargarDatos(); cargarTarea();
+    } catch (err) { avisar(err.message); }
+  };
+  $('#btnTest', v).onclick = async () => {
+    try { await api('/api/test', {}); avisar('Notificación enviada. Debería aparecer en la esquina de la pantalla.'); }
+    catch (err) { avisar(err.message); }
+  };
+  cargarTarea();
+}
+
+async function cargarTarea() {
+  const el = $('#tarea');
+  if (!el) return;
+  try {
+    const t = await api('/api/tarea');
+    if (!t.estado) { el.innerHTML = `<span class="dot"></span><span>No está instalada. Ejecuta <code>instalar_tarea.ps1</code> en la carpeta de PriceTec.</span>`; return; }
+    const on = t.estado === 'Ready' || t.estado === 'Running';
+    el.innerHTML = `<span class="dot ${on ? 'on' : ''}"></span><span><b>${on ? 'Activa' : esc(t.estado)}</b> · última ${fecha(t.ultima)} · próxima ${fecha(t.proxima)}${t.resultado ? ` · <span style="color:var(--up)">la última terminó con error (${t.resultado})</span>` : ''}</span>`;
+  } catch { el.innerHTML = `<span class="muted">No se pudo consultar la tarea.</span>`; }
+}
+
+// ================================================================ Inicio
+$('#btnRevisar').onclick = async () => {
+  const btn = $('#btnRevisar'); btn.disabled = true;
+  $('svg', btn).classList.add('spin');
+  $('#status').textContent = 'Consultando SoloTodo…';
+  try {
+    const r = await api('/api/revisar', {});
+    const evs = r.eventos || [];
+    avisar(!evs.length ? 'Sin cambios desde la última revisión.' : evs.length === 1 ? `${evs[0].titulo}: ${evs[0].nombre}`
+      : `${evs.length} novedades: ` + evs.slice(0, 3).map(e => e.titulo).join(' · ') + (evs.length > 3 ? '…' : ''), 5000);
+    HIST.clear(); BUSQ.clear();
+    await cargarDatos();
+    rutaActual = ''; route();
+  } catch (err) { avisar(err.message); $('#status').textContent = `Última revisión ${hace(D?.actualizado)}`; }
+  finally { btn.disabled = false; $('svg', btn).classList.remove('spin'); }
+};
+
+setInterval(() => api('/api/ping').then(() => $('#offline').classList.add('hidden')).catch(() => {}), 20000);
+setInterval(() => cargarDatos().catch(() => {}), 120000);
+
+(async () => {
+  try {
+    [CATS] = await Promise.all([api('/api/categorias'), cargarDatos()]);
+    route();
+  } catch (e) {
+    $('#view').innerHTML = `<div class="empty">No se pudo cargar PriceTec: ${esc(e.message)}</div>`;
+  }
+})();
+</script>
+</body>
+</html>
