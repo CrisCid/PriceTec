@@ -1,8 +1,10 @@
 """Interfaz de PriceTec: un pequeño servidor local que se abre en el navegador.
 
-    python interfaz.py          (o doble clic en PriceTec.pyw)
+    python interfaz.py              (o doble clic en PriceTec.pyw)
+    python interfaz.py --siempre    no se cierra nunca (lo usa PriceTec.exe, el ícono de la bandeja)
+    python interfaz.py --no-abrir   no abre el navegador
 
-Se cierra sola unos minutos después de cerrar la pestaña del navegador.
+Sin --siempre se cierra sola unos minutos después de cerrar la pestaña del navegador.
 """
 
 import json
@@ -31,6 +33,7 @@ PROFESIONAL = re.compile(r"\b(pro|quadro|firepro|ada|blackwell)\b", re.I)
 HOSTS_VALIDOS = set()
 
 ultimo_ping = time.time()
+servidor_activo = None
 _cache = {}
 _lock_cache = threading.Lock()
 
@@ -257,7 +260,17 @@ RUTAS_GET = {
     "/api/tarea": api_tarea,
     "/api/ping": lambda q: {"app": "pricetec"},
 }
+def api_salir(body):
+    """Cierra el servidor (lo usa "Salir" en el ícono de la bandeja)."""
+    def cerrar():
+        time.sleep(0.3)
+        servidor_activo.shutdown()
+    threading.Thread(target=cerrar, daemon=True).start()
+    return {"ok": True}
+
+
 RUTAS_POST = {
+    "/api/salir": api_salir,
     "/api/secciones": api_secciones,
     "/api/ajustes": api_ajustes,
     "/api/revisar": api_revisar,
@@ -376,9 +389,12 @@ def main():
     else:
         pt.log.error("No hay puertos libres para la interfaz (%s-%s).", PUERTOS.start, PUERTOS.stop - 1)
         return
+    global servidor_activo
+    servidor_activo = servidor
     HOSTS_VALIDOS.update({f"127.0.0.1:{puerto}", f"localhost:{puerto}"})
     pt.log.info("Interfaz disponible en %s", url)
-    threading.Thread(target=vigilante, args=(servidor,), daemon=True).start()
+    if "--siempre" not in sys.argv:
+        threading.Thread(target=vigilante, args=(servidor,), daemon=True).start()
     if abrir:
         webbrowser.open(url)
     servidor.serve_forever()
